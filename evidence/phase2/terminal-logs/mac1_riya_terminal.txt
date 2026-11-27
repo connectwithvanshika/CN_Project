@@ -1,0 +1,404 @@
+Last login: Thu Nov 26 14:50:37 on ttys001
+riyagarg@RIYAs-MacBook-Pro ~ % export M1=10.7.26.208 M2=10.7.7.183 M3=10.7.11.228 M4=10.7.2.69
+export APPHOST=app.team1.test
+export APP=https://$APPHOST
+export DNSCONF=$(brew --prefix)/etc/dnsmasq.conf
+export NGXCONF=$(brew --prefix)/etc/nginx/nginx.conf
+mkdir -p ~/evidence/phase2
+echo $APPHOST $M1 $M2 $M3 $M4
+ipconfig getifaddr en0
+ping -c2 $M1; ping -c2 $M2; ping -c2 $M3; ping -c2 $M4
+app.team1.test 10.7.26.208 10.7.7.183 10.7.11.228 10.7.2.69
+10.7.26.208
+PING 10.7.26.208 (10.7.26.208): 56 data bytes
+64 bytes from 10.7.26.208: icmp_seq=0 ttl=64 time=0.114 ms
+64 bytes from 10.7.26.208: icmp_seq=1 ttl=64 time=0.243 ms
+
+--- 10.7.26.208 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 0.114/0.178/0.243/0.065 ms
+PING 10.7.7.183 (10.7.7.183): 56 data bytes
+64 bytes from 10.7.7.183: icmp_seq=0 ttl=64 time=7.665 ms
+64 bytes from 10.7.7.183: icmp_seq=1 ttl=64 time=6.806 ms
+
+--- 10.7.7.183 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 6.806/7.236/7.665/0.430 ms
+PING 10.7.11.228 (10.7.11.228): 56 data bytes
+64 bytes from 10.7.11.228: icmp_seq=0 ttl=64 time=7.120 ms
+64 bytes from 10.7.11.228: icmp_seq=1 ttl=64 time=6.670 ms
+
+--- 10.7.11.228 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 6.670/6.895/7.120/0.225 ms
+PING 10.7.2.69 (10.7.2.69): 56 data bytes
+64 bytes from 10.7.2.69: icmp_seq=0 ttl=64 time=6.516 ms
+64 bytes from 10.7.2.69: icmp_seq=1 ttl=64 time=6.327 ms
+
+--- 10.7.2.69 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 6.327/6.421/6.516/0.094 ms
+riyagarg@RIYAs-MacBook-Pro ~ % cp $DNSCONF ~/dnsmasq.conf.phase1.bak
+cat > $DNSCONF <<EOF
+listen-address=$M1,127.0.0.1
+bind-interfaces
+no-resolv
+server=1.1.1.1
+domain-needed
+host-record=$APPHOST,$M2,30
+host-record=${APPHOST/app./api.},$M2,30
+EOF
+sudo brew services restart dnsmasq
+dig @$M1 $APPHOST +short
+Password:
+Warning: Taking root:admin ownership of some dnsmasq paths:
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin/dnsmasq
+  /opt/homebrew/opt/dnsmasq
+  /opt/homebrew/opt/dnsmasq/sbin
+  /opt/homebrew/var/homebrew/linked/dnsmasq
+This will require manual removal of these paths using `sudo rm` on
+brew upgrade/reinstall/uninstall.
+==> Successfully started `dnsmasq` (label: sh.brew.dnsmasq)
+
+; <<>> DiG 9.10.6 <<>> @10.7.26.208 app.team1.test +short
+; (1 server found)
+;; global options: +cmd
+;; connection timed out; no servers could be reached
+riyagarg@RIYAs-MacBook-Pro ~ % cp $DNSCONF ~/dnsmasq.conf.phase1.bak
+cat > $DNSCONF <<EOF
+listen-address=$M1,127.0.0.1
+bind-interfaces
+no-resolv
+server=1.1.1.1
+domain-needed
+host-record=$APPHOST,$M2,30
+host-record=${APPHOST/app./api.},$M2,30
+EOF
+sudo brew services restart dnsmasq
+dig @$M1 $APPHOST +short
+Stopping `dnsmasq`... (might take a while)
+==> Successfully stopped `dnsmasq` (label: sh.brew.dnsmasq)
+Warning: Taking root:admin ownership of some dnsmasq paths:
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin/dnsmasq
+  /opt/homebrew/opt/dnsmasq
+  /opt/homebrew/opt/dnsmasq/sbin
+  /opt/homebrew/var/homebrew/linked/dnsmasq
+This will require manual removal of these paths using `sudo rm` on
+brew upgrade/reinstall/uninstall.
+==> Successfully started `dnsmasq` (label: sh.brew.dnsmasq)
+
+; <<>> DiG 9.10.6 <<>> @10.7.26.208 app.team1.test +short
+; (1 server found)
+;; global options: +cmd
+;; connection timed out; no servers could be reached
+riyagarg@RIYAs-MacBook-Pro ~ % ipconfig getifaddr en0                       # must be 10.7.26.208 (= $M1)
+sed -i '' 's/^server=.*/server=8.8.8.8/' $DNSCONF
+sudo pfctl -d
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setblockall off
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add $(brew --prefix)/sbin/dnsmasq
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp $(brew --prefix)/sbin/dnsmasq
+sudo brew services restart dnsmasq
+dig @127.0.0.1 $APPHOST +short
+dig @$M1 $APPHOST +short
+dig @$M1 google.com +short
+zsh: unknown file attribute:  
+No ALTQ support in kernel
+ALTQ related functions disabled
+pfctl: pf not enabled
+Stopping `dnsmasq`... (might take a while)
+==> Successfully stopped `dnsmasq` (label: sh.brew.dnsmasq)
+Warning: Taking root:admin ownership of some dnsmasq paths:
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin/dnsmasq
+  /opt/homebrew/opt/dnsmasq
+  /opt/homebrew/opt/dnsmasq/sbin
+  /opt/homebrew/var/homebrew/linked/dnsmasq
+This will require manual removal of these paths using `sudo rm` on
+brew upgrade/reinstall/uninstall.
+==> Successfully started `dnsmasq` (label: sh.brew.dnsmasq)
+10.7.7.183
+10.7.7.183
+192.178.158.100
+192.178.158.102
+192.178.158.101
+192.178.158.113
+192.178.158.138
+192.178.158.139
+riyagarg@RIYAs-MacBook-Pro ~ % sudo networksetup -setdnsservers Wi-Fi $M1 $M4
+scutil --dns | grep nameserver | head -4
+  nameserver[0] : 10.7.26.208
+  nameserver[1] : 10.7.2.69
+  nameserver[2] : 8.8.8.8
+  nameserver[0] : 10.7.26.208
+riyagarg@RIYAs-MacBook-Pro ~ % networksetup -listallnetworkservices | tail -n +2 | while read s; do echo "$s: $(networksetup -getdnsservers "$s")"; done
+Thunderbolt Bridge: There aren't any DNS Servers set on Thunderbolt Bridge.
+Wi-Fi: 10.7.26.208
+10.7.2.69
+riyagarg@RIYAs-MacBook-Pro ~ % sudo networksetup -setdnsservers Wi-Fi $M1 $M4
+sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
+scutil --dns | grep nameserver | head -4
+  nameserver[0] : 10.7.26.208
+  nameserver[1] : 10.7.2.69
+  nameserver[0] : 10.7.26.208
+  nameserver[1] : 10.7.2.69
+riyagarg@RIYAs-MacBook-Pro ~ % sudo brew services stop dnsmasq
+Stopping `dnsmasq`... (might take a while)
+==> Successfully stopped `dnsmasq` (label: sh.brew.dnsmasq)
+riyagarg@RIYAs-MacBook-Pro ~ % sudo brew services start dnsmasq
+Warning: Taking root:admin ownership of some dnsmasq paths:
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin/dnsmasq
+  /opt/homebrew/opt/dnsmasq
+  /opt/homebrew/opt/dnsmasq/sbin
+  /opt/homebrew/var/homebrew/linked/dnsmasq
+This will require manual removal of these paths using `sudo rm` on
+brew upgrade/reinstall/uninstall.
+==> Successfully started `dnsmasq` (label: sh.brew.dnsmasq)
+riyagarg@RIYAs-MacBook-Pro ~ % sed -i '' "s/$APPHOST,$M2,30/$APPHOST,$M3,30/" $DNSCONF
+grep host-record $DNSCONF
+sudo brew services restart dnsmasq
+host-record=app.team1.test,10.7.11.228,30
+host-record=api.team1.test,10.7.7.183,30
+Stopping `dnsmasq`... (might take a while)
+==> Successfully stopped `dnsmasq` (label: sh.brew.dnsmasq)
+Warning: Taking root:admin ownership of some dnsmasq paths:
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin/dnsmasq
+  /opt/homebrew/opt/dnsmasq
+  /opt/homebrew/opt/dnsmasq/sbin
+  /opt/homebrew/var/homebrew/linked/dnsmasq
+This will require manual removal of these paths using `sudo rm` on
+brew upgrade/reinstall/uninstall.
+==> Successfully started `dnsmasq` (label: sh.brew.dnsmasq)
+riyagarg@RIYAs-MacBook-Pro ~ % sed -i '' "s/$APPHOST,$M3,30/$APPHOST,$M2,30/" $DNSCONF
+sudo brew services restart dnsmasq
+Stopping `dnsmasq`... (might take a while)
+==> Successfully stopped `dnsmasq` (label: sh.brew.dnsmasq)
+Warning: Taking root:admin ownership of some dnsmasq paths:
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin/dnsmasq
+  /opt/homebrew/opt/dnsmasq
+  /opt/homebrew/opt/dnsmasq/sbin
+  /opt/homebrew/var/homebrew/linked/dnsmasq
+This will require manual removal of these paths using `sudo rm` on
+brew upgrade/reinstall/uninstall.
+==> Successfully started `dnsmasq` (label: sh.brew.dnsmasq)
+riyagarg@RIYAs-MacBook-Pro ~ % sed -i '' "s/$APPHOST,$M3,30/$APPHOST,$M2,30/" $DNSCONF
+sudo brew services restart dnsmasqLast login: Thu Nov 26 22:52:02 on ttys001
+riyagarg@RIYAs-MacBook-Pro ~ % curl -m 3 http://$M3:3001/api/status 2>&1 | tee ~/evidence/phase2/C_blocked_A.txt
+curl -m 3 http://$M4:3002/api/status 2>&1 | tee ~/evidence/phase2/C_blocked_B.txt
+curl -sk $APP/api/status
+curl: (3) URL rejected: No host part in the URL
+curl: (3) URL rejected: No host part in the URL
+riyagarg@RIYAs-MacBook-Pro ~ % curl -m 3 http://$M3:3001/api/status 2>&1 | tee ~/evidence/phase2/C_blocked_A.txt
+curl -m 3 http://$M4:3002/api/status 2>&1 | tee ~/evidence/phase2/C_blocked_B.txt
+curl -sk $APP/api/status
+curl: (3) URL rejected: No host part in the URL
+curl: (3) URL rejected: No host part in the URL
+riyagarg@RIYAs-MacBook-Pro ~ % export M1=10.7.26.208 M2=10.7.7.183 M3=10.7.11.228 M4=10.7.2.69
+export APPHOST=app.team1.test APP=https://app.team1.test
+echo $M3 $M4 $APP
+curl -m 3 http://$M3:3001/api/status 2>&1 | tee ~/evidence/phase2/C_blocked_A.txt
+curl -m 3 http://$M4:3002/api/status 2>&1 | tee ~/evidence/phase2/C_blocked_B.txt
+curl -sk $APP/api/status; echo
+10.7.11.228 10.7.2.69 https://app.team1.test
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   112  100   112    0     0   2314      0 --:--:-- --:--:-- --:--:--  2333
+{"backend": "A", "port": 3001, "host": "Nitanshus-MacBook-Pro.local", "path": "/api/status", "time": "23:28:20"}  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   104  100   104    0     0   2110      0 --:--:-- --:--:-- --:--:--  2122
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:28:20"}{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:28:20"}
+riyagarg@RIYAs-MacBook-Pro ~ % curl -m 3 http://$M3:3001/api/status 2>&1 | tee ~/evidence/phase2/C_blocked_A.txt
+curl -m 3 http://$M4:3002/api/status 2>&1 | tee ~/evidence/phase2/C_blocked_B.txt
+curl -sk $APP/api/status; echo
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:--  0:00:03 --:--:--     0
+curl: (28) Connection timed out after 3006 milliseconds
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:--  0:00:03 --:--:--     0
+curl: (28) Connection timed out after 3006 milliseconds
+{"backend": "A", "port": 3001, "host": "Nitanshus-MacBook-Pro.local", "path": "/api/status", "time": "23:30:28"}
+riyagarg@RIYAs-MacBook-Pro ~ % curl -m 3 http://$M3:3001/api/status; echo
+curl -m 3 http://$M4:3002/api/status; echo
+{"backend": "A", "port": 3001, "host": "Nitanshus-MacBook-Pro.local", "path": "/api/status", "time": "23:31:47"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:31:47"}
+riyagarg@RIYAs-MacBook-Pro ~ % export NGXCONF=$(brew --prefix)/etc/nginx/nginx.conf DNSCONF=$(brew --prefix)/etc/dnsmasq.conf
+brew install nginx
+mkdir -p ~/certs
+cp ~/Downloads/app.crt ~/Downloads/app.key ~/certs/
+cp ~/Downloads/nginx.conf $NGXCONF
+sed -i '' "s#/Users/vanshikayadav#$HOME#g; s/edge1/edge2/" $NGXCONF
+grep -E 'ssl_certificate|X-Edge|server 10' $NGXCONF
+sudo nginx -t && sudo nginx
+curl -skI --resolve $APPHOST:443:127.0.0.1 $APP/api/status | grep -iE 'HTTP|x-edge'
+==> Auto-updating Homebrew...
+Adjust how often this is run with `$HOMEBREW_AUTO_UPDATE_SECS` or disable with
+`$HOMEBREW_NO_AUTO_UPDATE=1`. Hide these hints with `$HOMEBREW_NO_ENV_HINTS=1` (see `man brew`).
+==> Downloading https://ghcr.io/v2/homebrew/core/portable-ruby/blobs/sha256:832729e175b3c0864c8417ebc2bdcf1509e3856a08bd866c8bb0de806da6964e
+############################################################################################################################################################################################################## 100.0%
+==> Pouring portable-ruby-4.0.10.arm64_big_sur.bottle.tar.gz
+==> Auto-updated Homebrew!
+Updated 3 taps (mongodb/brew, homebrew/core and homebrew/cask).
+==> New Formulae
+abtop: Terminal monitor for AI coding agent sessions
+ade: Graph construction, manipulation, and processing framework
+apicula: Open source tools for Gowin FPGAs
+csound-plugins: Additional opcodes for Csound
+curl-impersonate: Curl build that makes HTTP requests look like they came from a real browser
+dezoomify-cli: Download zoomable images from museum websites, image galleries, and map viewers
+dotnet@10: .NET Core
+drydock: Dashboard for a fleet of Git repositories
+emeraldian: Terminal UI for Obsidian vaults, with a graph and an assistant
+engram: Persistent memory system for AI coding agents
+gam: Command-line management for Google Workspace
+globus-cli: Command-line interface to Globus
+goda: Go dependency analysis toolkit
+goose-lang: Systems programming language with flat, pointer-free data structures
+gtk4-layer-shell: GTK4 library to create desktop components using the Layer Shell Wayland protocol
+jotter: Jupyter notebook TUI with Vim keys, inline plots and rendered LaTeX
+knife: Reverse engineering toolkit for PE, ELF, and Mach-O binaries
+krunkit: CLI tool to start VMs with libkrun
+lan-orangutan: Self-hosted network scanner and device inventory with a web dashboard
+libkrun: Dynamic library providing KVM-based process isolation capabilities
+libpkl: C library calling into Pkl's message passing API
+libxml++@2: C++ wrapper for libxml
+llamastash: Terminal-native local LLM orchestrator and proxy
+lsoff: List listening TCP and UDP ports
+mdspan: Reference implementation of mdspan targeting C++23
+meow: High-performance, rule-based tunneling proxy kernel
+muvm: Run programs from your system in a microVM
+nextpnr-himbaechel: Portable FPGA place and route tool for Gowin FPGAs
+oscar64: C/C++ cross-compiler, assembler, and runtime for Commodore 64 and 6502
+otel-tui: Terminal OpenTelemetry viewer
+php@8.5: General-purpose scripting language
+postgresql@19: Object-relational database system
+rea: Reverse engineering CLI and MCP server for agents
+safe-chain: Malware protection for npm, yarn, pnpm, pip, uv and other package managers
+sping: Real-time connectivity monitor with network diagnostics
+sqlmux: Terminal database client with tmux-style panes and Vim keybindings
+ssh-tpm-agent: SSH agent for Trusted Platform Module (TPM) key storage
+strobealign: Fast short-read aligner using dynamic seed size with strobemers
+tennis: Print stylish CSV tables in your terminal
+tidemail: TUI email client, supports IMAP, Gmail & Outlook OAuth
+upmd: Run tasks and dependency-aware workflows from Markdown
+uutils-grep: Cross-platform Rust rewrite of GNU grep
+uutils-sed: Cross-platform Rust rewrite of GNU sed
+ziggy: Data serialization language for expressing clear API messages, config files, etc
+
+You have 70 outdated formulae installed.
+
+Warning: The following taps are not trusted:
+  mongodb/brew
+
+Homebrew is currently ignoring formulae, casks and commands
+from these taps because tap trust is required.
+Prefer trusting only the specific formulae, casks or commands you need.
+Trust installed formulae from these taps with:
+  brew trust --formula mongodb/brew/mongodb-community mongodb/brew/mongodb-community@7.0 mongodb/brew/mongodb-database-tools
+Trust other specific casks and commands with:
+  brew trust --cask <user>/<tap>/<cask>
+  brew trust --command <user>/<tap>/<command>
+Whole-tap trust is broader and includes all current and future formulae,
+casks and commands from the listed taps. Trust whole taps with:
+  brew trust mongodb/brew
+Untap them with:
+  brew untap mongodb/brew
+For more information, see:
+  https://docs.brew.sh/Tap-Trust
+
+==> Downloading bottle manifests
+✔︎ Bottle Manifest nginx (1.31.10)                                                                                                                                                        Verified      6.6KB/  6.6KB
+==> Would install 1 formula:
+nginx 1.31.10 (1.6MB)
+==> Would install 1 dependency for nginx:
+openssl@4 4.1.0
+==> Would upgrade 2 dependencies for nginx:
+ca-certificates  2026-08-13 -> 2026-11-05
+pcre2            10.48      -> 10.49
+==> Do you want to proceed with the installation? [y/n]
+==> Fetching downloads for: nginx
+✔︎ Bottle Manifest ca-certificates (2026-11-05)                                                                                                                                           Verified      8.3KB/  8.3KB
+✔︎ Bottle Manifest openssl@4 (4.1.0)                                                                                                                                                      Verified      4.7KB/  4.7KB
+✔︎ Bottle Manifest pcre2 (10.49)                                                                                                                                                          Downloaded   18.5KB/ 18.5KB
+✔︎ Bottle ca-certificates (2026-11-05)                                                                                                                                                    Downloaded  109.6KB/109.6KB
+✔︎ Bottle nginx (1.31.10)                                                                                                                                                                 Downloaded    1.6MB/  1.6MB
+✔︎ Bottle openssl@4 (4.1.0)                                                                                                                                                               Downloaded   11.5MB/ 11.5MB
+✔︎ Bottle pcre2 (10.49)                                                                                                                                                                   Downloaded    2.5MB/  2.5MB
+==> Installing dependencies for nginx: ca-certificates ↑, openssl@4 and pcre2 ↑
+==> Upgrading nginx dependency: ca-certificates (2026-08-13 -> 2026-11-05)
+==> Pouring ca-certificates--2026-11-05.all.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/ca-certificates/2026-11-05: 5 files, 196.1KB
+==> Installing nginx dependency: openssl@4 (4.1.0)
+==> Pouring openssl@4--4.1.0.arm64_golden_gate.bottle.tar.gz
+Unlinking /opt/homebrew/Cellar/openssl@3/3.6.4... 6570 symlinks removed.
+🍺  /opt/homebrew/Cellar/openssl@4/4.1.0: 6,869 files, 24.6MB
+==> Upgrading nginx dependency: pcre2 (10.48 -> 10.49)
+==> Pouring pcre2--10.49.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/pcre2/10.49: 245 files, 7.3MB
+==> Installing nginx
+==> Pouring nginx--1.31.10.arm64_golden_gate.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/nginx/1.31.10: 28 files, 2.8MB
+==> Caveats
+==> nginx
+Docroot is: /opt/homebrew/var/www
+
+The default port has been set in /opt/homebrew/etc/nginx/nginx.conf to 8080 so that
+nginx can run without sudo.
+
+nginx will load all files in /opt/homebrew/etc/nginx/servers/.
+
+To start nginx now and restart at login:
+  brew services start nginx
+Or, if you don't want/need a background service you can just run:
+  /opt/homebrew/opt/nginx/bin/nginx -g daemon\ off\;
+    #    ssl_certificate      cert.pem;
+    #    ssl_certificate_key  cert.key;
+    server 10.7.11.228:3001 max_fails=1 fail_timeout=5s;
+    server 10.7.2.69:3002 max_fails=1 fail_timeout=5s;
+    ssl_certificate     /Users/riyagarg/certs/app.crt;
+    ssl_certificate_key /Users/riyagarg/certs/app.key;
+	add_header X-Edge edge2 always;
+Password:
+nginx: the configuration file /opt/homebrew/etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /opt/homebrew/etc/nginx/nginx.conf test is successful
+HTTP/2 200 
+x-edge: edge2
+riyagarg@RIYAs-MacBook-Pro ~ % sed -i '' "s/$APPHOST,$M2,30/$APPHOST,$M1,30/" $DNSCONF
+grep host-record $DNSCONF
+sudo brew services restart dnsmasq
+host-record=app.team1.test,10.7.26.208,30
+host-record=api.team1.test,10.7.7.183,30
+Stopping `dnsmasq`... (might take a while)
+==> Successfully stopped `dnsmasq` (label: sh.brew.dnsmasq)
+Warning: Taking root:admin ownership of some dnsmasq paths:
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin/dnsmasq
+  /opt/homebrew/opt/dnsmasq
+  /opt/homebrew/opt/dnsmasq/sbin
+  /opt/homebrew/var/homebrew/linked/dnsmasq
+This will require manual removal of these paths using `sudo rm` on
+brew upgrade/reinstall/uninstall.
+Root services will run Homebrew-installed software as root by default. Only use
+root services if you trust all users who can write to your Homebrew installation.
+==> Successfully started `dnsmasq` (label: sh.brew.dnsmasq)
+riyagarg@RIYAs-MacBook-Pro ~ % sed -i '' "s/$APPHOST,$M1,30/$APPHOST,$M2,30/" $DNSCONF
+sudo brew services restart dnsmasq
+Stopping `dnsmasq`... (might take a while)
+==> Successfully stopped `dnsmasq` (label: sh.brew.dnsmasq)
+Warning: Taking root:admin ownership of some dnsmasq paths:
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin/dnsmasq
+  /opt/homebrew/opt/dnsmasq
+  /opt/homebrew/opt/dnsmasq/sbin
+  /opt/homebrew/var/homebrew/linked/dnsmasq
+This will require manual removal of these paths using `sudo rm` on
+brew upgrade/reinstall/uninstall.
+Root services will run Homebrew-installed software as root by default. Only use
+root services if you trust all users who can write to your Homebrew installation.
+==> Successfully started `dnsmasq` (label: sh.brew.dnsmasq)
+riyagarg@RIYAs-MacBook-Pro ~ %
