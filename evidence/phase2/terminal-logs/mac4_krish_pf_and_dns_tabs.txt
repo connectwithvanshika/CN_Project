@@ -1,0 +1,75 @@
+Last login: Thu Nov 26 23:13:32 on ttys001
+krishgarg@MacBook-Pro-5 ~ % sudo cp /etc/pf.conf /etc/pf.conf.bak
+sudo cp /etc/pf.conf /etc/pf.cn.conf
+sudo tee -a /etc/pf.cn.conf <<EOF
+pass quick on lo0 all
+pass in quick proto tcp from $M2 to any port 3002
+block in quick proto tcp from any to any port 3002
+EOF
+sudo pfctl -f /etc/pf.cn.conf -e
+sudo pfctl -sr | tail -4 | tee ~/evidence/phase2/C_pf_rules_B.txt
+Password:
+pass quick on lo0 all
+pass in quick proto tcp from  to any port 3002
+block in quick proto tcp from any to any port 3002
+pfctl: Use of -f option, could result in flushing of rules
+present in the main ruleset added by the system at startup.
+See /etc/pf.conf for further details.
+
+No ALTQ support in kernel
+ALTQ related functions disabled
+/etc/pf.cn.conf:29: syntax error
+pfctl: Syntax error in config file: pf rules not loaded
+No ALTQ support in kernel
+ALTQ related functions disabled
+scrub-anchor "com.apple/*" all fragment reassemble
+anchor "com.apple/*" all
+krishgarg@MacBook-Pro-5 ~ % sudo cp /etc/pf.conf.bak /etc/pf.cn.conf
+sudo tee -a /etc/pf.cn.conf <<'EOF'
+pass quick on lo0 all
+pass in quick proto tcp from 10.7.7.183 to any port 3002
+block in quick proto tcp from any to any port 3002
+EOF
+sudo pfctl -f /etc/pf.cn.conf -e
+sudo pfctl -s info | head -1
+sudo pfctl -sr | tail -3 | tee ~/evidence/phase2/C_pf_rules_B.txt
+pass quick on lo0 all
+pass in quick proto tcp from 10.7.7.183 to any port 3002
+block in quick proto tcp from any to any port 3002
+pfctl: Use of -f option, could result in flushing of rules
+present in the main ruleset added by the system at startup.
+See /etc/pf.conf for further details.
+
+No ALTQ support in kernel
+ALTQ related functions disabled
+pf enabled
+No ALTQ support in kernel
+ALTQ related functions disabled
+Status: Enabled for 0 days 00:00:00           Debug: Urgent
+No ALTQ support in kernel
+ALTQ related functions disabled
+pass quick on lo0 all flags S/SA keep state
+pass in quick inet proto tcp from 10.7.7.183 to any port = 3002 flags S/SA keep state
+block drop in quick proto tcp from any to any port = 3002
+krishgarg@MacBook-Pro-5 ~ % sudo pfctl -f /etc/pf.conf && sudo pfctl -d
+pfctl: Use of -f option, could result in flushing of rules
+present in the main ruleset added by the system at startup.
+See /etc/pf.conf for further details.
+
+No ALTQ support in kernel
+ALTQ related functions disabled
+No ALTQ support in kernel
+ALTQ related functions disabled
+pf disabled
+krishgarg@MacBook-Pro-5 ~ % sed -i '' "s/$APPHOST,$M2,30/$APPHOST,$M1,30/" $DNSCONF
+grep host-record $DNSCONF
+sudo brew services restart dnsmasq
+sed: -I or -i may not be used with stdin
+
+----- (later tab, Ext E revert) -----
+Last login: Thu Nov 26 23:31:07 on ttys002
+krishgarg@MacBook-Pro-5 ~ % sed -i '' "s/$APPHOST,$M1,30/$APPHOST,$M2,30/" $DNSCONF
+sudo brew services restart dnsmasq
+sed: -I or -i may not be used with stdin
+==> Successfully stopped `dnsmasq` (label: sh.brew.dnsmasq)
+==> Successfully started `dnsmasq` (label: sh.brew.dnsmasq)

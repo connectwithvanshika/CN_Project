@@ -1,0 +1,167 @@
+Last login: Thu Nov 26 14:45:39 on ttys001
+krishgarg@MacBook-Pro-5 ~ % export M1=10.7.26.208 M2=10.7.7.183 M3=10.7.11.228 M4=10.7.2.69
+export APPHOST=app.team1.test
+export APP=https://$APPHOST
+export DNSCONF=$(brew --prefix)/etc/dnsmasq.conf
+export NGXCONF=$(brew --prefix)/etc/nginx/nginx.conf
+mkdir -p ~/evidence/phase2
+echo $APPHOST $M1 $M2 $M3 $M4
+ipconfig getifaddr en0
+ping -c2 $M1; ping -c2 $M2; ping -c2 $M3; ping -c2 $M4
+app.team1.test 10.7.26.208 10.7.7.183 10.7.11.228 10.7.2.69
+10.7.2.69
+PING 10.7.26.208 (10.7.26.208): 56 data bytes
+64 bytes from 10.7.26.208: icmp_seq=0 ttl=64 time=7.588 ms
+64 bytes from 10.7.26.208: icmp_seq=1 ttl=64 time=10.402 ms
+
+--- 10.7.26.208 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 7.588/8.995/10.402/1.407 ms
+PING 10.7.7.183 (10.7.7.183): 56 data bytes
+64 bytes from 10.7.7.183: icmp_seq=0 ttl=64 time=60.056 ms
+64 bytes from 10.7.7.183: icmp_seq=1 ttl=64 time=83.507 ms
+
+--- 10.7.7.183 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 60.056/71.781/83.507/11.726 ms
+PING 10.7.11.228 (10.7.11.228): 56 data bytes
+64 bytes from 10.7.11.228: icmp_seq=0 ttl=64 time=5.414 ms
+64 bytes from 10.7.11.228: icmp_seq=1 ttl=64 time=7.122 ms
+
+--- 10.7.11.228 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 5.414/6.268/7.122/0.854 ms
+PING 10.7.2.69 (10.7.2.69): 56 data bytes
+64 bytes from 10.7.2.69: icmp_seq=0 ttl=64 time=0.209 ms
+64 bytes from 10.7.2.69: icmp_seq=1 ttl=64 time=0.279 ms
+
+--- 10.7.2.69 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 0.209/0.244/0.279/0.035 ms
+krishgarg@MacBook-Pro-5 ~ % cat > $DNSCONF <<EOF
+listen-address=$M4,127.0.0.1
+bind-interfaces
+no-resolv
+server=1.1.1.1
+domain-needed
+host-record=$APPHOST,$M2,30
+host-record=${APPHOST/app./api.},$M2,30
+EOF
+sudo brew services start dnsmasq
+dig @$M4 $APPHOST +short | tee ~/evidence/phase2/A_backup_dig.txt
+Password:
+Service `dnsmasq` already started, use `brew services restart dnsmasq` to restart.
+10.7.7.183
+krishgarg@MacBook-Pro-5 ~ % cat $DNSCONF
+dig @$M4 $APPHOST +short | tee ~/evidence/phase2/A_backup_dig.txt
+listen-address=10.7.2.69,127.0.0.1
+bind-interfaces
+no-resolv
+server=1.1.1.1
+domain-needed
+host-record=app.team1.test,10.7.7.183,30
+host-record=api.team1.test,10.7.7.183,30
+10.7.7.183
+krishgarg@MacBook-Pro-5 ~ % sed -i '' 's/^server=.*/server=8.8.8.8/' $DNSCONF
+sudo brew services restart dnsmasq
+Stopping `dnsmasq`... (might take a while)
+==> Successfully stopped `dnsmasq` (label: sh.brew.dnsmasq)
+Warning: Taking root:admin ownership of some dnsmasq paths:
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin/dnsmasq
+  /opt/homebrew/opt/dnsmasq
+  /opt/homebrew/opt/dnsmasq/sbin
+  /opt/homebrew/var/homebrew/linked/dnsmasq
+This will require manual removal of these paths using `sudo rm` on
+brew upgrade/reinstall/uninstall.
+Root services will run Homebrew-installed software as root by default. Only use
+root services if you trust all users who can write to your Homebrew installation.
+==> Successfully started `dnsmasq` (label: sh.brew.dnsmasq)
+krishgarg@MacBook-Pro-5 ~ % sudo networksetup -setdnsservers Wi-Fi $M1 $M4
+scutil --dns | grep nameserver | head -4
+  nameserver[0] : 10.7.26.208
+  nameserver[1] : 10.7.2.69
+  nameserver[0] : 10.7.26.208
+  nameserver[1] : 10.7.2.69
+krishgarg@MacBook-Pro-5 ~ % sudo brew services stop dnsmasq
+Password:
+Stopping `dnsmasq`... (might take a while)
+==> Successfully stopped `dnsmasq` (label: sh.brew.dnsmasq)
+krishgarg@MacBook-Pro-5 ~ % sudo brew services start dnsmasq
+Warning: Taking root:admin ownership of some dnsmasq paths:
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin
+  /opt/homebrew/Cellar/dnsmasq/2.93/sbin/dnsmasq
+  /opt/homebrew/opt/dnsmasq
+  /opt/homebrew/opt/dnsmasq/sbin
+  /opt/homebrew/var/homebrew/linked/dnsmasq
+This will require manual removal of these paths using `sudo rm` on
+brew upgrade/reinstall/uninstall.
+Root services will run Homebrew-installed software as root by default. Only use
+root services if you trust all users who can write to your Homebrew installation.
+==> Successfully started `dnsmasq` (label: sh.brew.dnsmasq)
+krishgarg@MacBook-Pro-5 ~ % sudo pfctl -d
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate off
+Password:
+No ALTQ support in kernel
+ALTQ related functions disabled
+pfctl: pf not enabled
+Firewall settings cannot be modified from command line on managed Mac computers.
+krishgarg@MacBook-Pro-5 ~ % /usr/libexec/ApplicationFirewall/socketfilterfw --listapps | grep -i -A1 node
+sudo lsof -nP -iTCP -sTCP:LISTEN | grep -E '3001|3002'
+krishgarg@MacBook-Pro-5 ~ % cat > ~/backend.py <<'EOF'
+import json, sys, socket, time
+from http.server import HTTPServer, BaseHTTPRequestHandler
+NAME, PORT = sys.argv[1], int(sys.argv[2])
+class H(BaseHTTPRequestHandler):
+    def do_GET(self):
+        body = json.dumps({"backend": NAME, "port": PORT, "host": socket.gethostname(),
+                           "path": self.path, "time": time.strftime("%H:%M:%S")}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("X-Backend", NAME)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+    def do_HEAD(self): self.do_GET()
+print(f"Backend {NAME} on 0.0.0.0:{PORT}")
+HTTPServer(("0.0.0.0", PORT), H).serve_forever()
+EOF
+python3 ~/backend.py B 3002
+Backend B on 0.0.0.0:3002
+10.7.7.183 - - [26/Nov/2026 23:20:40] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:20:58] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:20:58] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:20:59] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:20:59] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:21:52] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:21:52] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:21:52] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:21:52] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:21:52] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:21:52] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:22:18] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:22:18] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:22:18] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:22:18] "GET /api/status HTTP/1.1" 200 -
+^CTraceback (most recent call last):
+  File "/Users/krishgarg/backend.py", line 16, in <module>
+    HTTPServer(("0.0.0.0", PORT), H).serve_forever()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 235, in serve_forever
+    ready = selector.select(poll_interval)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/lib/python3.14/selectors.py", line 398, in select
+    fd_event_list = self._selector.poll(timeout)
+KeyboardInterrupt
+
+krishgarg@MacBook-Pro-5 ~ % 
+krishgarg@MacBook-Pro-5 ~ % 
+krishgarg@MacBook-Pro-5 ~ % python3 ~/backend.py B 3002
+Backend B on 0.0.0.0:3002
+10.7.26.208 - - [26/Nov/2026 23:28:20] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:28:20] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:28:44] "GET / HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:30:55] "GET /api/status HTTP/1.1" 200 -
+10.7.26.208 - - [26/Nov/2026 23:31:47] "GET /api/status HTTP/1.1" 200 -
+10.7.26.208 - - [26/Nov/2026 23:38:34] "HEAD /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:38:58] "HEAD /api/status HTTP/1.1" 200 -
+10.7.26.208 - - [26/Nov/2026 23:40:54] "HEAD /api/status HTTP/1.1" 200 -
