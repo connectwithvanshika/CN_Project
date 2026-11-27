@@ -1,0 +1,63 @@
+Last login: Thu Nov 26 23:13:29 on ttys001
+nitanshugoyal@Nitanshus-MacBook-Pro ~ % sudo cp /etc/pf.conf /etc/pf.conf.bak
+sudo cp /etc/pf.conf /etc/pf.cn.conf
+sudo tee -a /etc/pf.cn.conf <<EOF
+pass quick on lo0 all
+pass in quick proto tcp from $M2 to any port 3001
+block in quick proto tcp from any to any port 3001
+EOF
+sudo pfctl -f /etc/pf.cn.conf -e
+sudo pfctl -sr | tail -4 | tee ~/evidence/phase2/C_pf_rules_A.txt
+Password:
+pass quick on lo0 all
+pass in quick proto tcp from  to any port 3001
+block in quick proto tcp from any to any port 3001
+pfctl: Use of -f option, could result in flushing of rules
+present in the main ruleset added by the system at startup.
+See /etc/pf.conf for further details.
+
+No ALTQ support in kernel
+ALTQ related functions disabled
+/etc/pf.cn.conf:29: syntax error
+pfctl: Syntax error in config file: pf rules not loaded
+No ALTQ support in kernel
+ALTQ related functions disabled
+scrub-anchor "com.apple/*" all fragment reassemble
+anchor "com.apple/*" all
+nitanshugoyal@Nitanshus-MacBook-Pro ~ % sudo cp /etc/pf.conf.bak /etc/pf.cn.conf
+sudo tee -a /etc/pf.cn.conf <<'EOF'
+pass quick on lo0 all
+pass in quick proto tcp from 10.7.7.183 to any port 3001
+block in quick proto tcp from any to any port 3001
+EOF
+sudo pfctl -f /etc/pf.cn.conf -e
+sudo pfctl -s info | head -1
+sudo pfctl -sr | tail -3 | tee ~/evidence/phase2/C_pf_rules_A.txt
+pass quick on lo0 all
+pass in quick proto tcp from 10.7.7.183 to any port 3001
+block in quick proto tcp from any to any port 3001
+pfctl: Use of -f option, could result in flushing of rules
+present in the main ruleset added by the system at startup.
+See /etc/pf.conf for further details.
+
+No ALTQ support in kernel
+ALTQ related functions disabled
+pf enabled
+No ALTQ support in kernel
+ALTQ related functions disabled
+Status: Enabled for 0 days 00:00:00           Debug: Urgent
+No ALTQ support in kernel
+ALTQ related functions disabled
+pass quick on lo0 all flags S/SA keep state
+pass in quick inet proto tcp from 10.7.7.183 to any port = 3001 flags S/SA keep state
+block drop in quick proto tcp from any to any port = 3001
+nitanshugoyal@Nitanshus-MacBook-Pro ~ % sudo pfctl -f /etc/pf.conf && sudo pfctl -d
+pfctl: Use of -f option, could result in flushing of rules
+present in the main ruleset added by the system at startup.
+See /etc/pf.conf for further details.
+
+No ALTQ support in kernel
+ALTQ related functions disabled
+No ALTQ support in kernel
+ALTQ related functions disabled
+pf disabled

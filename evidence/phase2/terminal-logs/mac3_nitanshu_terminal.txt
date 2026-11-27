@@ -1,0 +1,122 @@
+Last login: Thu Nov 26 15:59:32 on ttys005
+nitanshugoyal@Nitanshus-MacBook-Pro ~ % export M1=10.7.26.208 M2=10.7.7.183 M3=10.7.11.228 M4=10.7.2.69
+export APPHOST=app.team1.test
+export APP=https://$APPHOST
+export DNSCONF=$(brew --prefix)/etc/dnsmasq.conf
+export NGXCONF=$(brew --prefix)/etc/nginx/nginx.conf
+mkdir -p ~/evidence/phase2
+echo $APPHOST $M1 $M2 $M3 $M4
+ipconfig getifaddr en0
+ping -c2 $M1; ping -c2 $M2; ping -c2 $M3; ping -c2 $M4
+app.team1.test 10.7.26.208 10.7.7.183 10.7.11.228 10.7.2.69
+10.7.11.228
+PING 10.7.26.208 (10.7.26.208): 56 data bytes
+64 bytes from 10.7.26.208: icmp_seq=0 ttl=64 time=45.885 ms
+64 bytes from 10.7.26.208: icmp_seq=1 ttl=64 time=87.380 ms
+
+--- 10.7.26.208 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 45.885/66.632/87.380/20.748 ms
+PING 10.7.7.183 (10.7.7.183): 56 data bytes
+64 bytes from 10.7.7.183: icmp_seq=0 ttl=64 time=13.286 ms
+64 bytes from 10.7.7.183: icmp_seq=1 ttl=64 time=6.343 ms
+
+--- 10.7.7.183 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 6.343/9.814/13.286/3.472 ms
+PING 10.7.11.228 (10.7.11.228): 56 data bytes
+64 bytes from 10.7.11.228: icmp_seq=0 ttl=64 time=0.158 ms
+64 bytes from 10.7.11.228: icmp_seq=1 ttl=64 time=0.198 ms
+
+--- 10.7.11.228 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 0.158/0.178/0.198/0.020 ms
+PING 10.7.2.69 (10.7.2.69): 56 data bytes
+64 bytes from 10.7.2.69: icmp_seq=0 ttl=64 time=130.441 ms
+64 bytes from 10.7.2.69: icmp_seq=1 ttl=64 time=5.085 ms
+
+--- 10.7.2.69 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 5.085/67.763/130.441/62.678 ms
+nitanshugoyal@Nitanshus-MacBook-Pro ~ % sudo networksetup -setdnsservers Wi-Fi $M1 $M4
+scutil --dns | grep nameserver | head -4
+Password:
+  nameserver[0] : 10.7.26.208
+  nameserver[1] : 10.7.2.69
+  nameserver[0] : 10.7.26.208
+  nameserver[1] : 10.7.2.69
+nitanshugoyal@Nitanshus-MacBook-Pro ~ % sudo pfctl -d
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate off
+Password:
+No ALTQ support in kernel
+ALTQ related functions disabled
+pfctl: pf not enabled
+Firewall settings cannot be modified from command line on managed Mac computers.
+nitanshugoyal@Nitanshus-MacBook-Pro ~ % /usr/libexec/ApplicationFirewall/socketfilterfw --listapps | grep -i -A1 node
+sudo lsof -nP -iTCP -sTCP:LISTEN | grep -E '3001|3002'
+2 : /opt/homebrew/Cellar/node@22/22.23.2_1/bin/node 
+             (Block incoming connections)
+nitanshugoyal@Nitanshus-MacBook-Pro ~ % cat > ~/backend.py <<'EOF'
+import json, sys, socket, time
+from http.server import HTTPServer, BaseHTTPRequestHandler
+NAME, PORT = sys.argv[1], int(sys.argv[2])
+class H(BaseHTTPRequestHandler):
+    def do_GET(self):
+        body = json.dumps({"backend": NAME, "port": PORT, "host": socket.gethostname(),
+                           "path": self.path, "time": time.strftime("%H:%M:%S")}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("X-Backend", NAME)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+    def do_HEAD(self): self.do_GET()
+print(f"Backend {NAME} on 0.0.0.0:{PORT}")
+HTTPServer(("0.0.0.0", PORT), H).serve_forever()
+EOF
+python3 ~/backend.py A 3001
+Backend A on 0.0.0.0:3001
+10.7.11.228 - - [26/Nov/2026 23:20:26] code 400, message Bad request version ('\\x97¸;7\\x9a\\x00*zz\\x13\\x02\\x13\\x03\\x13\\x01À,À+Ì©À0À/Ì¨À')
+10.7.11.228 - - [26/Nov/2026 23:20:26] "\x16\x03\x01\x05å\x01\x00\x05á\x03\x03P\x1cÇý\x9f\x84T\x1e\x88ê\x90\x8e\x19\x04z!ý)\x01#ÖÖ\x8e¥½ÔN\x03\x17¥¡§ \x05præÄ6+\x1a\x1b&ÙRQc\x8du0EÆ@ Ù·*ö#\x85\x97¸;7\x9a\x00*zz\x13\x02\x13\x03\x13\x01À,À+Ì©À0À/Ì¨À" 400 -
+10.7.11.228 - - [26/Nov/2026 23:20:26] code 400, message Bad HTTP/0.9 request type ('\\x16\\x03\\x01\\x05ç\\x01\\x00\\x05ã\\x03\\x03lý1\\x8d+1[\\x03f\\x98\\x86ü\\x81')
+10.7.11.228 - - [26/Nov/2026 23:20:26] "\x16\x03\x01\x05ç\x01\x00\x05ã\x03\x03lý1\x8d+1[\x03f\x98\x86ü\x81\x85\x87po{ó\x10" 400 -
+10.7.7.183 - - [26/Nov/2026 23:20:40] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:20:59] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:20:59] "GET /api/status HTTP/1.1" 200 -
+^CTraceback (most recent call last):
+  File "/Users/nitanshugoyal/backend.py", line 16, in <module>
+    HTTPServer(("0.0.0.0", PORT), H).serve_forever()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 235, in serve_forever
+    ready = selector.select(poll_interval)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/selectors.py", line 398, in select
+    fd_event_list = self._selector.poll(timeout)
+KeyboardInterrupt
+
+nitanshugoyal@Nitanshus-MacBook-Pro ~ % python3 ~/backend.py A 3001
+Backend A on 0.0.0.0:3001
+10.7.7.183 - - [26/Nov/2026 23:22:18] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:22:18] "GET /api/status HTTP/1.1" 200 -
+^CTraceback (most recent call last):
+  File "/Users/nitanshugoyal/backend.py", line 16, in <module>
+    HTTPServer(("0.0.0.0", PORT), H).serve_forever()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socketserver.py", line 235, in serve_forever
+    ready = selector.select(poll_interval)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.3_1/Frameworks/Python.framework/Versions/3.14/lib/python3.14/selectors.py", line 398, in select
+    fd_event_list = self._selector.poll(timeout)
+KeyboardInterrupt
+
+nitanshugoyal@Nitanshus-MacBook-Pro ~ % python3 ~/backend.py A 3001 
+Backend A on 0.0.0.0:3001
+10.7.26.208 - - [26/Nov/2026 23:28:20] "GET /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:30:28] "GET /api/status HTTP/1.1" 200 -
+10.7.11.228 - - [26/Nov/2026 23:30:44] code 400, message Bad request syntax ('\\x16\\x03\\x01\\x05å\\x01\\x00\\x05á\\x03\\x034L±Kn<N{/fíh¢2\\x16x¯tl9\\x0f¢\\x1aË]ð8í\\x8cma')
+10.7.11.228 - - [26/Nov/2026 23:30:44] "\x16\x03\x01\x05å\x01\x00\x05á\x03\x034L±Kn<N{/fíh¢2\x16x¯tl9\x0f¢\x1aË]ð8í\x8cma" 400 -
+10.7.11.228 - - [26/Nov/2026 23:30:44] code 400, message Bad request version ('øÏ\\x8eÍ\\x01\\x1a"\\x13ÿÇ²\\x0f-\\x88O\\x81Û\\x86Âr^âu?\\x05söÖ\\x0eW;Ð\\x00,::\\x13\\x02\\x13\\x03\\x13\\x01À,À+Ì©À0À/Ì¨À')
+10.7.11.228 - - [26/Nov/2026 23:30:44] "\x16\x03\x01\x05ç\x01\x00\x05ã\x03\x03\x04^\x82\x83Q~\x85UùONBY\x94GwÝ×n2g(\x9cq|`ó²h\x0cqÔ øÏ\x8eÍ\x01\x1a"\x13ÿÇ²\x0f-\x88O\x81Û\x86Âr^âu?\x05söÖ\x0eW;Ð\x00,::\x13\x02\x13\x03\x13\x01À,À+Ì©À0À/Ì¨À" 400 -
+10.7.7.183 - - [26/Nov/2026 23:30:55] "GET /api/status HTTP/1.1" 200 -
+10.7.26.208 - - [26/Nov/2026 23:31:47] "GET /api/status HTTP/1.1" 200 -
+10.7.26.208 - - [26/Nov/2026 23:37:56] "HEAD /api/status HTTP/1.1" 200 -
+10.7.26.208 - - [26/Nov/2026 23:40:50] "HEAD /api/status HTTP/1.1" 200 -
+10.7.7.183 - - [26/Nov/2026 23:42:24] "HEAD /api/status HTTP/1.1" 200 -
