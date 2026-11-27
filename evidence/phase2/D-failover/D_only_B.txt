@@ -1,0 +1,6 @@
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:21:52"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:21:52"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:21:52"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:21:52"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:21:52"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:21:52"}

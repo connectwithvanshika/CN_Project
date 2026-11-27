@@ -1,0 +1,354 @@
+Last login: Thu Nov 26 14:46:15 on ttys004
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % export M1=10.7.26.208 M2=10.7.7.183 M3=10.7.11.228 M4=10.7.2.69
+export APPHOST=app.team1.test
+export APP=https://$APPHOST
+export DNSCONF=$(brew --prefix)/etc/dnsmasq.conf
+export NGXCONF=$(brew --prefix)/etc/nginx/nginx.conf
+mkdir -p ~/evidence/phase2
+echo $APPHOST $M1 $M2 $M3 $M4
+ipconfig getifaddr en0
+ping -c2 $M1; ping -c2 $M2; ping -c2 $M3; ping -c2 $M4
+app.team1.test 10.7.26.208 10.7.7.183 10.7.11.228 10.7.2.69
+10.7.7.183
+PING 10.7.26.208 (10.7.26.208): 56 data bytes
+64 bytes from 10.7.26.208: icmp_seq=0 ttl=64 time=6.372 ms
+64 bytes from 10.7.26.208: icmp_seq=1 ttl=64 time=7.783 ms
+
+--- 10.7.26.208 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 6.372/7.078/7.783/0.705 ms
+PING 10.7.7.183 (10.7.7.183): 56 data bytes
+64 bytes from 10.7.7.183: icmp_seq=0 ttl=64 time=0.213 ms
+64 bytes from 10.7.7.183: icmp_seq=1 ttl=64 time=0.180 ms
+
+--- 10.7.7.183 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 0.180/0.197/0.213/0.016 ms
+PING 10.7.11.228 (10.7.11.228): 56 data bytes
+64 bytes from 10.7.11.228: icmp_seq=0 ttl=64 time=9.563 ms
+64 bytes from 10.7.11.228: icmp_seq=1 ttl=64 time=6.617 ms
+
+--- 10.7.11.228 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 6.617/8.090/9.563/1.473 ms
+PING 10.7.2.69 (10.7.2.69): 56 data bytes
+64 bytes from 10.7.2.69: icmp_seq=0 ttl=64 time=6.418 ms
+64 bytes from 10.7.2.69: icmp_seq=1 ttl=64 time=9.933 ms
+
+--- 10.7.2.69 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 6.418/8.175/9.933/1.758 ms
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % sudo networksetup -setdnsservers Wi-Fi $M1 $M4
+scutil --dns | grep nameserver | head -4
+  nameserver[0] : 10.7.26.208
+  nameserver[1] : 10.7.2.69
+  nameserver[2] : 8.8.8.8
+  nameserver[0] : 8.8.8.8
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % sudo networksetup -setdnsservers Wi-Fi $M1 $M4
+scutil --dns | grep nameserver | head -4
+  nameserver[0] : 10.7.26.208
+  nameserver[1] : 10.7.2.69
+  nameserver[0] : 8.8.8.8
+  nameserver[0] : 10.7.26.208
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ %   nameserver[0] : 8.8.8.8
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % sudo networksetup -setdnsservers Wi-Fi $M1 $M4
+scutil --dns | grep nameserver | head -4
+  nameserver[0] : 10.7.26.208
+  nameserver[1] : 10.7.2.69
+  nameserver[0] : 8.8.8.8
+  nameserver[0] : 10.7.26.208
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ %
+zsh: parse error near `vanshikayadav@Vanshi...'
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ %   nameserver[0] : 8.8.8.8
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % sudo networksetup -setdnsservers Wi-Fi $M1 $M4
+scutil --dns | grep nameserver | head -4
+  nameserver[0] : 10.7.26.208
+  nameserver[1] : 10.7.2.69
+  nameserver[0] : 8.8.8.8
+  nameserver[0] : 10.7.26.208
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ %
+zsh: parse error near `vanshikayadav@Vanshi...'
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % sudo networksetup -setdnsservers Wi-Fi $M1 $M4
+scutil --dns | grep nameserver | head -4
+  nameserver[0] : 10.7.26.208
+  nameserver[1] : 10.7.2.69
+  nameserver[0] : 8.8.8.8
+  nameserver[0] : 10.7.26.208
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % sudo networksetup -setdnsservers Wi-Fi $M1 $M4
+scutil --dns | grep nameserver | head -4
+  nameserver[0] : 10.7.26.208
+  nameserver[1] : 10.7.2.69
+  nameserver[0] : 8.8.8.8
+  nameserver[0] : 10.7.26.208
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % networksetup -listallnetworkservices | tail -n +2 | while read s; do echo "$s: $(networksetup -getdnsservers "$s")"; done
+Thunderbolt Bridge: There aren't any DNS Servers set on Thunderbolt Bridge.
+Wi-Fi: 10.7.26.208
+10.7.2.69
+ProtonVPN: There aren't any DNS Servers set on ProtonVPN.
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % sudo networksetup -setdnsservers "<service name>" Empty
+<service name> is not a recognized network service.
+** Error: The parameters were not valid.
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % sudo networksetup -setdnsservers Wi-Fi $M1 $M4
+sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
+scutil --dns | grep nameserver | head -4
+  nameserver[0] : 10.7.26.208
+  nameserver[1] : 10.7.2.69
+  nameserver[0] : 8.8.8.8
+  nameserver[0] : 10.7.26.208
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % networksetup -listallnetworkservices | tail -n +2 | while read s; do echo "$s: $(networksetup -getdnsservers "$s")"; done
+Thunderbolt Bridge: There aren't any DNS Servers set on Thunderbolt Bridge.
+Wi-Fi: 10.7.26.208
+10.7.2.69
+ProtonVPN: There aren't any DNS Servers set on ProtonVPN.
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % sudo networksetup -setdnsservers Wi-Fi $M1 $M4
+sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
+scutil --dns | grep nameserver | head -4
+  nameserver[0] : 10.7.26.208
+  nameserver[1] : 10.7.2.69
+  nameserver[0] : 8.8.8.8
+  nameserver[0] : 10.7.26.208
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % dscacheutil -q host -a name $APPHOST
+name: app.team1.test
+ip_address: 10.7.7.183
+
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % networksetup -listallnetworkservices | tail -n +2 | while read s; do echo "$s: $(networksetup -getdnsservers "$s")"; done
+Thunderbolt Bridge: There aren't any DNS Servers set on Thunderbolt Bridge.
+Wi-Fi: 10.7.26.208
+10.7.2.69
+ProtonVPN: There aren't any DNS Servers set on ProtonVPN.
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
+dscacheutil -q host -a name $APPHOST
+name: app.team1.test
+ip_address: 10.7.7.183
+
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % dig $APPHOST | tee ~/evidence/phase2/A_baseline_dig.txt
+
+; <<>> DiG 9.10.6 <<>> app.team1.test
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 60586
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;app.team1.test.			IN	A
+
+;; ANSWER SECTION:
+app.team1.test.		30	IN	A	10.7.7.183
+
+;; Query time: 10 msec
+;; SERVER: 10.7.26.208#53(10.7.26.208)
+;; WHEN: Thu Nov 26 22:47:19 IST 2026
+;; MSG SIZE  rcvd: 59
+
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % dig +time=2 $APPHOST | tee ~/evidence/phase2/A_failover_dig.txt
+curl -sI $APP | head -1
+
+; <<>> DiG 9.10.6 <<>> +time=2 app.team1.test
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 31185
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;app.team1.test.			IN	A
+
+;; ANSWER SECTION:
+app.team1.test.		30	IN	A	10.7.7.183
+
+;; Query time: 12 msec
+;; SERVER: 10.7.2.69#53(10.7.2.69)
+;; WHEN: Thu Nov 26 22:47:59 IST 2026
+;; MSG SIZE  rcvd: 59
+
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % dig $APPHOST | tee ~/evidence/phase2/B_ttl_before.txt
+dscacheutil -q host -a name $APPHOST
+
+; <<>> DiG 9.10.6 <<>> app.team1.test
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 18218
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;app.team1.test.			IN	A
+
+;; ANSWER SECTION:
+app.team1.test.		30	IN	A	10.7.7.183
+
+;; Query time: 15 msec
+;; SERVER: 10.7.26.208#53(10.7.26.208)
+;; WHEN: Thu Nov 26 22:49:07 IST 2026
+;; MSG SIZE  rcvd: 59
+
+name: app.team1.test
+ip_address: 10.7.7.183
+
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % dscacheutil -q host -a name $APPHOST | tee ~/evidence/phase2/B_cached_old.txt
+dig $APPHOST +short | tee ~/evidence/phase2/B_dig_new.txt
+sleep 31
+dscacheutil -q host -a name $APPHOST | tee ~/evidence/phase2/B_after_ttl.txt
+sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
+dscacheutil -q host -a name $APPHOST
+name: app.team1.test
+ip_address: 10.7.11.228
+
+10.7.11.228
+name: app.team1.test
+ip_address: 10.7.11.228
+
+name: app.team1.test
+ip_address: 10.7.11.228
+
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % cp $NGXCONF ~/nginx.conf.phase1.bak
+nano $NGXCONF
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % sudo nginx -t && sudo nginx -s reload
+nginx: the configuration file /opt/homebrew/etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /opt/homebrew/etc/nginx/nginx.conf test is successful
+nginx: [error] invalid PID number "" in "/opt/homebrew/var/run/nginx.pid"
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % sudo nginx
+ps aux | grep [n]ginx
+zsh: no matches found: [n]ginx
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % sudo nginx
+ps aux | grep [n]ginx
+nginx: [emerg] bind() to 0.0.0.0:8080 failed (48: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:443 failed (48: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:80 failed (48: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:8080 failed (48: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:443 failed (48: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:80 failed (48: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:8080 failed (48: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:443 failed (48: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:80 failed (48: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:8080 failed (48: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:443 failed (48: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:80 failed (48: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:8080 failed (48: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:443 failed (48: Address already in use)
+nginx: [emerg] bind() to 0.0.0.0:80 failed (48: Address already in use)
+nginx: [emerg] still could not bind()
+zsh: no matches found: [n]ginx
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % sudo brew services stop nginx
+brew services stop nginx
+sudo pkill -9 nginx
+sudo lsof -nP -iTCP:443 -sTCP:LISTEN
+Warning: Service `nginx` is not started.
+==> Downloading Homebrew API data
+Warning: packages.arm64_tahoe.jws.json: update failed, falling back to cached version.                                                                                                   Downloading  16.1MB/-------
+✔︎ JSON API packages.arm64_tahoe.jws.json                                                                                                                                                 Downloaded   16.1MB/ 16.1MB
+Warning: Service `nginx` is not started.
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % sudo nginx
+ps aux | grep 'nginx' | grep -v grep
+nobody           14162   0.0  0.0 435312448   2368   ??  S    11:08PM   0:00.00 nginx: worker process
+root             14161   0.0  0.0 435312192   1392   ??  Ss   11:08PM   0:00.00 nginx: master process nginx
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % for i in 1 2 3 4 5 6; do curl -sk $APP/api/status; echo; done | tee ~/evidence/phase2/D_both.txt
+<html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+<hr><center>nginx/1.31.6</center>
+</body>
+</html>
+
+<html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+<hr><center>nginx/1.31.6</center>
+</body>
+</html>
+
+<html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+<hr><center>nginx/1.31.6</center>
+</body>
+</html>
+
+<html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+<hr><center>nginx/1.31.6</center>
+</body>
+</html>
+
+<html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+<hr><center>nginx/1.31.6</center>
+</body>
+</html>
+
+<html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+<hr><center>nginx/1.31.6</center>
+</body>
+</html>
+
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % curl -m3 http://10.7.11.228:3001/api/status; echo
+curl -m3 http://10.7.2.69:3002/api/status; echo
+{"backend": "A", "port": 3001, "host": "Nitanshus-MacBook-Pro.local", "path": "/api/status", "time": "23:20:40"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:20:40"}
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % for i in 1 2 3 4 5 6; do curl -sk $APP/api/status; echo; done | tee ~/evidence/phase2/D_both.txt
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:20:58"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:20:58"}
+{"backend": "A", "port": 3001, "host": "Nitanshus-MacBook-Pro.local", "path": "/api/status", "time": "23:20:59"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:20:59"}
+{"backend": "A", "port": 3001, "host": "Nitanshus-MacBook-Pro.local", "path": "/api/status", "time": "23:20:59"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:20:59"}
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % for i in 1 2 3 4 5 6; do curl -sk $APP/api/status; echo; done | tee ~/evidence/phase2/D_only_B.txt
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:21:52"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:21:52"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:21:52"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:21:52"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:21:52"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:21:52"}
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % for i in 1 2 3 4 5 6; do curl -sk $APP/api/status; echo; done | tee ~/evidence/phase2/D_resumed.txt
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:22:18"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:22:18"}
+{"backend": "A", "port": 3001, "host": "Nitanshus-MacBook-Pro.local", "path": "/api/status", "time": "23:22:18"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:22:18"}
+{"backend": "A", "port": 3001, "host": "Nitanshus-MacBook-Pro.local", "path": "/api/status", "time": "23:22:18"}
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:22:18"}
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % curl -sk -o /dev/null -w "%{http_code}\n" $APP/api/status | tee ~/evidence/phase2/D_502.txt
+502
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % curl -m 3 http://10.7.11.228:3001/api/status | tee ~/evidence/phase2/C_allowed_A.txt; echo
+curl -m 3 http://10.7.2.69:3002/api/status | tee ~/evidence/phase2/C_allowed_B.txt; echo
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   112  100   112    0     0   6380      0 --:--:-- --:--:-- --:--:--  6588
+{"backend": "A", "port": 3001, "host": "Nitanshus-MacBook-Pro.local", "path": "/api/status", "time": "23:30:55"}
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+100   104  100   104    0     0   4543      0 --:--:-- --:--:-- --:--:--  4727
+{"backend": "B", "port": 3002, "host": "MacBook-Pro-5.local", "path": "/api/status", "time": "23:30:55"}
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % cp $NGXCONF ~/certs/app.crt ~/certs/app.key ~/Desktop/
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % curl -skI --resolve $APPHOST:443:$M1 $APP/api/status | grep -iE 'HTTP|x-edge'
+HTTP/2 200 
+x-edge: edge2
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % curl -skI $APP/api/status | grep -i x-edge | tee ~/evidence/phase2/E_before.txt
+x-edge: edge1
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % curl -skI $APP/api/status | grep -i x-edge | tee ~/evidence/phase2/E_cached.txt
+sudo nginx -s stop
+sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
+dig $APPHOST +short
+curl -skI $APP/api/status | grep -iE 'HTTP|x-edge' | tee ~/evidence/phase2/E_after.txt
+x-edge: edge2
+10.7.26.208
+HTTP/2 200 
+x-edge: edge2
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ % sudo nginx
+sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder
+curl -skI $APP/api/status | grep -i x-edge
+x-edge: edge1
+(base) vanshikayadav@Vanshikas-MacBook-Pro-2 ~ %

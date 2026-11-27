@@ -1,0 +1,20 @@
+
+; <<>> DiG 9.10.6 <<>> app.team1.test
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 60586
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;app.team1.test.			IN	A
+
+;; ANSWER SECTION:
+app.team1.test.		30	IN	A	10.7.7.183
+
+;; Query time: 10 msec
+;; SERVER: 10.7.26.208#53(10.7.26.208)
+;; WHEN: Thu Nov 26 22:47:19 IST 2026
+;; MSG SIZE  rcvd: 59
+
